@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="description" content="CekTautan — Alat analisis keamanan tautan dan latihan deteksi phishing 100% lokal di browser tanpa mengirim URL ke server.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>CekTautan — Phishing &amp; URL Analyzer</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-wrap">
+          <img src="./icon.svg" alt="Logo CekTautan" class="brand-logo" width="42" height="42">
+          <div>
+            <h1 class="brand-title">CekTautan</h1>
+            <p class="brand-subtitle">Phishing &amp; URL Analyzer</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="pill-local" title="Semua analisis berjalan lokal di perangkat Anda tanpa fetch ke URL target">
+            <span class="dot-live" aria-hidden="true"></span>
+            100% Lokal &amp; Aman
+          </span>
+          <button type="button" id="btn-install-pwa" class="btn-install" hidden>
+            Pasang Aplikasi
+          </button>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Navigasi Utama CekTautan">
+        <button type="button" class="tab-btn is-active" role="tab" id="tab-analyze" aria-selected="true" aria-controls="panel-analyze" data-tab="analyze">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+          </span>
+          <span class="tab-label">Analisis URL</span>
+        </button>
+
+        <button type="button" class="tab-btn" role="tab" id="tab-quiz" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.2 6l-.8 3H9l-.8-3C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7Z"/><path d="M9 21h6"/></svg>
+          </span>
+          <span class="tab-label">Latihan Otak</span>
+        </button>
+
+        <button type="button" class="tab-btn" role="tab" id="tab-guide" aria-selected="false" aria-controls="panel-guide" data-tab="guide">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+          </span>
+          <span class="tab-label">Panduan Darurat</span>
+        </button>
+
+        <button type="button" class="tab-btn" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" data-tab="history">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          </span>
+          <span class="tab-label">Riwayat</span>
+          <span id="history-count-badge" class="tab-badge">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: ANALISIS URL ==================== -->
+      <section id="panel-analyze" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-analyze">
+        <div class="card scanner-card">
+          <div class="card-head">
+            <div>
+              <h2>Pemindai Keamanan Tautan</h2>
+              <p class="muted">Tempel tautan atau seluruh isi pesan WhatsApp, SMS, maupun Email. Tautan diekstrak dan dibedah secara offline tanpa pernah dibuka.</p>
+            </div>
+          </div>
+
+          <form id="analyzer-form" class="scanner-form" novalidate>
+            <label for="url-input" class="sr-only">Tempel tautan atau teks pesan berisi tautan</label>
+            <textarea
+              id="url-input"
+              class="url-textarea url-mono"
+              rows="4"
+              placeholder="Contoh: tempel tautan (https://...) atau langsung tempel seluruh pesan WA/SMS yang mencurigakan di sini..."
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+            ></textarea>
+
+            <div class="scanner-actions">
+              <div class="action-group-left">
+                <button type="button" id="btn-paste" class="btn btn-secondary">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                  Tempel
+                </button>
+                <button type="button" id="btn-toggle-examples" class="btn btn-secondary" aria-expanded="false" aria-controls="preset-drawer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  Uji Contoh
+                </button>
+                <button type="button" id="btn-clear" class="btn btn-ghost">Bersihkan</button>
+              </div>
+              <button type="submit" id="btn-analyze" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                Analisis Tautan
+              </button>
+            </div>
+
+            <div id="preset-drawer" class="preset-drawer" hidden>
+              <span class="preset-label">Pilih contoh simulasi:</span>
+              <div id="preset-buttons" class="preset-buttons"></div>
+            </div>
+          </form>
+
+          <div id="input-error" class="alert-inline alert-danger" role="alert" hidden></div>
+
+          <div id="extracted-banner" class="extracted-banner" hidden>
+            <div class="extracted-info">
+              <span class="extracted-tag">Ekstraksi Otomatis</span>
+              <span id="extracted-text">Tautan diekstrak dari teks pesan:</span>
+            </div>
+            <div id="extracted-url-chips" class="extracted-chips"></div>
+          </div>
+        </div>
+
+        <!-- Hasil Analisis -->
+        <div id="analysis-results" class="results-stack" hidden>
+          <!-- a. Meteran Skor Risiko -->
+          <article id="score-card" class="card score-card">
+            <div class="score-layout">
+              <div class="gauge-wrap">
+                <svg class="score-gauge" viewBox="0 0 160 160" aria-hidden="true">
+                  <circle class="gauge-track" cx="80" cy="80" r="66"></circle>
+                  <circle id="gauge-progress" class="gauge-progress" cx="80" cy="80" r="66"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <span id="score-number" class="score-number">0</span>
+                  <span class="score-max">/ 100</span>
+                </div>
+              </div>
+
+              <div class="score-details">
+                <div class="score-status-row">
+                  <span id="risk-badge" class="risk-badge">Risiko Rendah</span>
+                  <span class="score-hint">Skor Risiko Heuristik</span>
+                </div>
+                <p id="risk-summary" class="risk-summary"></p>
+
+                <div class="risk-scale" aria-label="Skala risiko 0 sampai 100">
+                  <div class="scale-bar">
+                    <span class="scale-seg seg-safe">0–24 Aman</span>
+                    <span class="scale-seg seg-warn">25–59 Waspada</span>
+                    <span class="scale-seg seg-danger">60–100 Bahaya</span>
+                  </div>
+                </div>
+
+                <div class="analyzed-url-box">
+                  <span class="box-caption">Tautan yang Dianalisis (dinonaktifkan agar aman, tidak bisa diklik):</span>
+                  <code id="analyzed-url-preview" class="url-mono analyzed-url-code"></code>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- b. Kartu Pembedahan Anatomi URL -->
+          <article class="card anatomy-card">
+            <div class="card-head">
+              <div>
+                <h3>Pembedahan Anatomi URL</h3>
+                <p class="muted">Perhatikan bagian <strong>Domain Utama</strong> yang disorot — itulah identitas pemilik asli situs web.</p>
+              </div>
+            </div>
+
+            <div id="anatomy-strip" class="anatomy-strip url-mono" aria-label="Pratinjau warna komponen URL"></div>
+
+            <div id="anatomy-userinfo-alert" class="alert-inline alert-danger" hidden>
+              <strong>Terdeteksi UserInfo sebelum "@":</strong>
+              <code id="anatomy-userinfo-value" class="url-mono"></code>
+              <span> — Teks ini diabaikan browser dan hanya digunakan untuk mengecoh mata.</span>
+            </div>
+
+            <div class="anatomy-grid">
+              <div class="anatomy-item">
+                <span class="anatomy-label">Protokol</span>
+                <code id="part-protocol" class="anatomy-val url-mono">-</code>
+              </div>
+              <div class="anatomy-item">
+                <span class="anatomy-label">Subdomain</span>
+                <code id="part-subdomain" class="anatomy-val url-mono">-</code>
+              </div>
+              <div class="anatomy-item is-owner">
+                <div class="owner-head">
+                  <span class="anatomy-label">Domain Utama</span>
+                  <span class="owner-pill">Pemilik Asli Situs</span>
+                </div>
+                <code id="part-domain" class="anatomy-val url-mono">-</code>
+              </div>
+              <div class="anatomy-item">
+                <span class="anatomy-label">Ekstensi (TLD)</span>
+                <code id="part-tld" class="anatomy-val url-mono">-</code>
+              </div>
+              <div class="anatomy-item anatomy-wide">
+                <span class="anatomy-label">Path (Jalur Halaman)</span>
+                <code id="part-path" class="anatomy-val url-mono">-</code>
+              </div>
+              <div class="anatomy-item anatomy-wide">
+                <span class="anatomy-label">Parameter Query</span>
+                <div id="part-query" class="anatomy-val url-mono">-</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- c. Daftar Temuan (Red Flags & Green Flags) -->
+          <div class="flags-grid">
+            <article class="card flags-card">
+              <div class="flags-header">
+                <h3 class="flags-title text-danger">
+                  <span class="flag-dot dot-danger" aria-hidden="true"></span>
+                  Indikator Risiko (Red Flags)
+                </h3>
+                <span id="red-flags-count" class="count-pill pill-danger">0</span>
+              </div>
+              <ul id="red-flags-list" class="flags-list"></ul>
+            </article>
+
+            <article class="card flags-card">
+              <div class="flags-header">
+                <h3 class="flags-title text-safe">
+                  <span class="flag-dot dot-safe" aria-hidden="true"></span>
+                  Indikator Wajar (Green Flags)
+                </h3>
+                <span id="green-flags-count" class="count-pill pill-safe">0</span>
+              </div>
+              <ul id="green-flags-list" class="flags-list"></ul>
+            </article>
+          </div>
+
+          <!-- e & f. Kotak Saran Tindakan + VirusTotal + Disclaimer -->
+          <article id="advice-card" class="card advice-card">
+            <div class="advice-header">
+              <div>
+                <span class="advice-kicker">Saran Tindakan</span>
+                <h3 id="advice-title">-</h3>
+              </div>
+              <a
+                id="btn-virustotal"
+                class="btn btn-vt"
+                href="https://www.virustotal.com/gui/home/search"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                Cek Lanjutan di VirusTotal
+              </a>
+            </div>
+            <ul id="advice-steps" class="advice-steps"></ul>
+            <p id="analysis-disclaimer" class="disclaimer-box"></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: LATIHAN OTAK ==================== -->
+      <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+        <div class="quiz-stats-bar">
+          <div class="stat-box">
+            <span class="stat-label">Progres</span>
+            <strong id="quiz-progress" class="stat-value">1 / 18</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Skor</span>
+            <strong id="quiz-score" class="stat-value text-cyan">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Akurasi</span>
+            <strong id="quiz-accuracy" class="stat-value">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Streak</span>
+            <strong id="quiz-streak" class="stat-value text-safe">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Rekor Tertinggi</span>
+            <strong id="quiz-highscore" class="stat-value text-warn">0</strong>
+          </div>
+        </div>
+
+        <!-- Kartu Soal Aktif -->
+        <div id="quiz-stage" class="card quiz-card">
+          <div class="quiz-meta">
+            <span id="quiz-channel-badge" class="channel-badge">WhatsApp</span>
+            <span id="quiz-sender" class="quiz-sender"></span>
+          </div>
+
+          <div class="message-bubble">
+            <div id="quiz-subject" class="message-subject"></div>
+            <p id="quiz-message" class="message-body"></p>
+            <div class="quiz-url-box">
+              <span class="quiz-url-label">Tautan di dalam pesan (non-aktif):</span>
+              <code id="quiz-url" class="url-mono quiz-url-text"></code>
+            </div>
+          </div>
+
+          <div id="quiz-choices" class="quiz-choices">
+            <button type="button" id="btn-choice-safe" class="btn-choice choice-safe" data-choice="safe">
+              <span class="choice-title">AMAN</span>
+              <span class="choice-sub">Domain resmi &amp; wajar</span>
+            </button>
+            <button type="button" id="btn-choice-phishing" class="btn-choice choice-phishing" data-choice="phishing">
+              <span class="choice-title">PHISHING</span>
+              <span class="choice-sub">Palsu / jebakan penipu</span>
+            </button>
+          </div>
+
+          <div id="quiz-feedback" class="quiz-feedback" hidden>
+            <div class="feedback-head">
+              <span id="feedback-verdict" class="feedback-verdict"></span>
+              <span id="feedback-technique" class="technique-badge"></span>
+            </div>
+            <p class="feedback-clue">
+              Bagian kunci: <code id="feedback-highlight" class="url-mono"></code>
+            </p>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+            <div class="feedback-actions">
+              <button type="button" id="btn-quiz-inspect" class="btn btn-secondary">
+                Bedah di Analyzer
+              </button>
+              <button type="button" id="btn-quiz-next" class="btn btn-primary">
+                Soal Berikutnya
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Akhir Kuis -->
+        <div id="quiz-summary" class="card quiz-summary" hidden>
+          <span class="summary-badge">Latihan Selesai</span>
+          <h2 id="summary-rank" class="summary-rank">Pengamat Siber Andal</h2>
+          <p id="summary-desc" class="muted"></p>
+          <div class="summary-metrics">
+            <div class="summary-metric">
+              <span>Skor Akhir</span>
+              <strong id="summary-final-score" class="text-cyan">0</strong>
+            </div>
+            <div class="summary-metric">
+              <span>Jawaban Benar</span>
+              <strong id="summary-correct-count" class="text-safe">0 / 18</strong>
+            </div>
+            <div class="summary-metric">
+              <span>Akurasi</span>
+              <strong id="summary-final-accuracy">0%</strong>
+            </div>
+            <div class="summary-metric">
+              <span>Streak Terbaik</span>
+              <strong id="summary-best-streak" class="text-warn">0</strong>
+            </div>
+          </div>
+          <button type="button" id="btn-quiz-restart" class="btn btn-primary">
+            Main Lagi (Acak Soal)
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PANDUAN DARURAT ==================== -->
+      <section id="panel-guide" class="tab-panel" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <!-- Bagian A: Checklist Interaktif -->
+        <article class="card guide-section">
+          <div class="guide-head">
+            <div>
+              <span class="section-kicker text-danger">Bagian A — Penanganan Cepat</span>
+              <h2>Langkah Darurat Jika Terlanjur Klik Link / Install APK</h2>
+              <p class="muted">Jangan panik. Centang setiap langkah di bawah ini secara berurutan untuk memutus akses pelaku.</p>
+            </div>
+            <button type="button" id="btn-reset-checklist" class="btn btn-ghost">Reset Checklist</button>
+          </div>
+
+          <div class="checklist-progress-wrap">
+            <div class="checklist-progress-meta">
+              <span>Progres Penanganan</span>
+              <strong id="checklist-progress-text">0 / 6 selesai</strong>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="checklist-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="emergency-checklist" class="checklist-items">
+            <label class="checklist-item">
+              <input type="checkbox" class="checklist-cb" data-step="step1">
+              <span class="checklist-box" aria-hidden="true"></span>
+              <span class="checklist-content">
+                <strong>1. Matikan Internet &amp; Aktifkan Mode Pesawat</strong>
+                <span>Segera putuskan Wi-Fi dan data seluler di HP Anda agar aplikasi jahat (APK) tidak bisa mengirim OTP atau data ke server pelaku.</span>
+              </span>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" class="checklist-cb" data-step="step2">
+              <span class="checklist-box" aria-hidden="true"></span>
+              <span class="checklist-content">
+                <strong>2. Jangan Masukkan OTP, PIN, atau Password</strong>
+                <span>Jika halaman palsu sudah terbuka, segera tutup tab browser. Jangan ketik kode OTP, PIN m-banking, atau CVV kartu apa pun.</span>
+              </span>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" class="checklist-cb" data-step="step3">
+              <span class="checklist-box" aria-hidden="true"></span>
+              <span class="checklist-content">
+                <strong>3. Hapus Aplikasi Mencurigakan &amp; Cek Izin Aksesibilitas / SMS</strong>
+                <span>Dalam kondisi offline, buka <em>Pengaturan &rarr; Aplikasi</em>, hapus APK tak dikenal (mis. "Undangan", "Resi", "Pajak"). Periksa juga menu <em>Aksesibilitas</em> dan <em>Izin SMS</em>.</span>
+              </span>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" class="checklist-cb" data-step="step4">
+              <span class="checklist-box" aria-hidden="true"></span>
+              <span class="checklist-content">
+                <strong>4. Ganti Password &amp; Aktifkan 2FA dari Perangkat Lain yang Aman</strong>
+                <span>Gunakan HP lain atau laptop bersih untuk mengganti kata sandi email utama, m-banking, dompet digital, dan media sosial, lalu aktifkan Autentikasi Dua Faktor (2FA).</span>
+              </span>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" class="checklist-cb" data-step="step5">
+              <span class="checklist-box" aria-hidden="true"></span>
+              <span class="checklist-content">
+                <strong>5. Hubungi Call Center Resmi Bank untuk Blokir Sementara</strong>
+                <span>Jika sudah sempat memasukkan data perbankan atau menginstal APK, segera telepon call center resmi bank untuk blokir sementara rekening/kartu dan cek mutasi.</span>
+              </span>
+            </label>
+
+            <label class="checklist-item">
+              <input type="checkbox" class="checklist-cb" data-step="step6">
+              <span class="checklist-box" aria-hidden="true"></span>
+              <span class="checklist-content">
+                <strong>6. Lakukan Factory Reset Jika Malware Membandel</strong>
+                <span>Jika aplikasi palsu tidak bisa dihapus atau layar bergerak sendiri, cadangkan foto penting saja (jangan cadangkan aplikasi), lalu lakukan Reset Pabrik (Factory Reset).</span>
+              </span>
+            </label>
+          </div>
+
+          <div class="callcenter-box">
+            <h3>Nomor Call Center Resmi (Catat &amp; Verifikasi Mandiri)</h3>
+            <p class="muted">Hubungi hanya lewat telepon resmi atau aplikasi resmi, bukan nomor WhatsApp dari pesan masuk:</p>
+            <div class="callcenter-grid url-mono">
+              <div>Halo BCA: <strong>1500888</strong></div>
+              <div>BRI Call: <strong>14017 / 1500017</strong></div>
+              <div>Mandiri Call: <strong>14000</strong></div>
+              <div>BNI Call: <strong>1500046</strong></div>
+              <div>DANA Care: <strong>1500445</strong></div>
+              <div>OVO Care: <strong>1500696</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bagian B: Kamus Mini Teknik Phishing -->
+        <article class="card guide-section">
+          <div class="guide-head">
+            <div>
+              <span class="section-kicker text-cyan">Bagian B — Kamus Mini Forensik URL</span>
+              <h2>5 Teknik Phishing Paling Sering Dipakai Penipu</h2>
+              <p class="muted">Kenali pola rekayasa URL berikut agar tidak mudah tertipu secara visual.</p>
+            </div>
+          </div>
+
+          <div class="dict-grid">
+            <div class="dict-card">
+              <div class="dict-title">1. Typosquatting</div>
+              <p>Mengganti satu atau dua huruf/angka pada domain asli agar sekilas tampak sama, seperti angka <code>1</code> menggantikan huruf <code>l</code> atau <code>0</code> menggantikan <code>o</code>.</p>
+              <div class="dict-example url-mono">
+                <span class="ex-bad">hxxps://www.paypa<mark class="hl-danger">1</mark>.com</span>
+                <span class="ex-note">Asli: paypal.com</span>
+              </div>
+            </div>
+
+            <div class="dict-card">
+              <div class="dict-title">2. Subdomain Spoofing</div>
+              <p>Menaruh nama bank atau merek populer di bagian depan (subdomain), sedangkan domain pemilik sebenarnya bersembunyi di paling kanan.</p>
+              <div class="dict-example url-mono">
+                <span class="ex-bad">hxxps://bca.co.id.<mark class="hl-danger">klaim-tarif.xyz</mark></span>
+                <span class="ex-note">Pemilik asli: klaim-tarif.xyz</span>
+              </div>
+            </div>
+
+            <div class="dict-card">
+              <div class="dict-title">3. Homograph / Punycode</div>
+              <p>Memakai huruf dari aksara asing (misal Sirilik) yang bentuknya persis huruf Latin. Di sistem DNS, domain ini diawali kode <code>xn--</code>.</p>
+              <div class="dict-example url-mono">
+                <span class="ex-bad">hxxps://<mark class="hl-danger">xn--</mark>bankmandri-r8a.com</span>
+                <span class="ex-note">Ciri khas: awalan xn--</span>
+              </div>
+            </div>
+
+            <div class="dict-card">
+              <div class="dict-title">4. Social Engineering (Rekayasa Sosial)</div>
+              <p>Memainkan rasa panik ("rekening diblokir", "kenaikan tarif Rp150rb") atau keserakahan ("hadiah undian", "DANA Kaget") agar korban klik tanpa berpikir.</p>
+              <div class="dict-example url-mono">
+                <span class="ex-bad">hxxp://bni-<mark class="hl-danger">update-rekening</mark>.buzz/<mark class="hl-danger">blokir</mark></span>
+                <span class="ex-note">Cek selalu pengirim &amp; kanal resmi</span>
+              </div>
+            </div>
+
+            <div class="dict-card">
+              <div class="dict-title">5. File APK Palsu</div>
+              <p>Menyamarkan file aplikasi Android (<code>.apk</code>) sebagai "Undangan Nikah", "Cek Resi Paket", atau "Surat Tilang" untuk mencuri SMS OTP korban.</p>
+              <div class="dict-example url-mono">
+                <span class="ex-bad">hxxps://paket-kurir.top/Resi<mark class="hl-danger">.apk</mark></span>
+                <span class="ex-note">Undangan/resi asli tidak berbentuk .apk</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TAB 4: RIWAYAT ==================== -->
+      <section id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
+        <div class="card history-card">
+          <div class="history-head">
+            <div>
+              <h2>Riwayat Pemindaian</h2>
+              <p class="muted">Menyimpan maksimal 30 tautan terakhir secara lokal di browser. Semua tautan disamarkan (<code>hxxp</code> &amp; <code>[.]</code>) agar aman dan tidak bisa diklik tidak sengaja.</p>
+            </div>
+            <div class="history-clear-wrap">
+              <button type="button" id="btn-clear-history" class="btn btn-danger-outline" disabled>
+                Hapus Semua Riwayat
+              </button>
+              <div id="history-confirm-box" class="confirm-inline" hidden>
+                <span>Yakin hapus semua?</span>
+                <button type="button" id="btn-confirm-clear" class="btn btn-danger-solid">Ya, Hapus</button>
+                <button type="button" id="btn-cancel-clear" class="btn btn-ghost">Batal</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="history-empty" class="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            </div>
+            <h3>Belum Ada Riwayat Pemindaian</h3>
+            <p class="muted">Setiap tautan yang Anda periksa di tab <strong>Analisis URL</strong> akan tercatat otomatis di sini untuk ditinjau ulang kapan saja.</p>
+          </div>
+
+          <ul id="history-list" class="history-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        <strong>CekTautan</strong> — 100% Client-Side &amp; Siap Offline (PWA). Tidak ada tautan input pengguna yang dibuka, di-fetch, atau dikirim ke server mana pun.
+      </p>
+    </footer>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="./analyzer.js"></script>
+  <script defer src="./quizData.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

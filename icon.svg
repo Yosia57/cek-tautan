@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CekTautan Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#13223f"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="none" stroke="#1e3a5f" stroke-width="4"/>
+  <path d="M256 76 L402 134 V246 C402 344 338 418 256 444 C174 418 110 344 110 246 V134 Z" fill="#0f1b33" stroke="url(#shieldGrad)" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M256 106 L374 152 V246 C374 326 322 388 256 412 C190 388 138 326 138 246 V152 Z" fill="none" stroke="#164e63" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M196 254 L238 296 L320 206" fill="none" stroke="#10b981" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="328" cy="198" r="14" fill="#22d3ee"/>
+</svg>
